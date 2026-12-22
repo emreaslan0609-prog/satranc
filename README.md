@@ -1,111 +1,94 @@
-# OpenChessTrainer
+# emreaslan — Satranç Açılış Antrenörü
 
-Free, open-source chess opening trainer that runs 100% in your browser — no
-backend, no account, no tracking.
+Satranç açılışlarını tahta üzerinde oynayarak öğrenmek ve derinlemesine çalışmak için hazırlanmış, Türkçe arayüzlü, açık kaynaklı kişisel antrenman uygulaması.
 
-**Live: https://openchesstrainer.com**
+**[Antrenmana başla](https://emreaslan0609-prog.github.io/satranc/)**
 
-Pick an opening and either **learn to play it** (you play it, the bot defends
-with realistic replies) or **learn to refute it** (the bot plays it — traps
-included — and you counter). Every move you make gets instant feedback.
+Hesap, sunucu veya ücretli yapay zekâ API'si gerektirmez. Stockfish 18 doğrudan tarayıcıda çalışır. Bulmaca ve günlük süre takibi yerine açılış pratiğine odaklanır.
 
-## Features
+## Açılış repertuvarı
 
-- **Opening book bot** — bundled opening trees built from the
-  [Lichess Opening Explorer](https://lichess.org/analysis#explorer), weighted
-  by real games in club-level rating bands. The bot samples the book: a
-  variability slider goes from "always the main line" to "explore sidelines".
-- **Sub-line picker** — at any book fork the trainer lists the candidate moves
-  (with play %, main/trap/theory badges and named refutation labels) and can
-  draw them all as arrows. Pick a named variation up front, or click a branch
-  mid-game, to **pin** the bot to one specific line and drill it deterministically.
-- **Openings**: London System, Caro-Kann Defence, Wayward Queen Attack,
-  Napoleon Attack, Greco Defence (early …Qf6), Fried Liver Attack, Italian
-  Game, Ruy Lopez, Sicilian Defence, French Defence, Queen's Gambit, Vienna
-  Game.
-- **Per-move feedback** — book moves get instant badges with real play
-  percentages; other moves are graded by Stockfish (Best / Good / Inaccuracy /
-  Mistake / Blunder).
-- **Hints** — green arrow for the top book move, blue arrow for the engine's
-  suggestion once out of book.
-- **Take back & navigation** — rewind your last move and retry it, or browse
-  the game with arrow keys / the move list.
-- **Adjustable strength** — Elo 400–2800 via Stockfish (`UCI_Elo`, with
-  Skill Level mapping below the engine's 1320 floor).
-- **Game review** — fetch your recent games from Chess.com or Lichess and
-  analyze them locally: per-move quality badges, per-player accuracy
-  (Lichess formulas), and a clickable eval graph. Your games never leave
-  your browser.
-- **Fully static** — Stockfish 18 (lite single-threaded NNUE WASM) runs in a
-  Web Worker; opening data is plain JSON. Works offline once loaded, deploys
-  on any static host (no COOP/COEP headers needed).
+| Beyaz | Siyah |
+| --- | --- |
+| İtalyan Açılışı | Sicilya Savunması (Najdorf ve anti-Sicilya) |
+| İskoç Açılışı | Şah Hint Savunması |
+| Londra Sistemi | Caro-Kann Savunması |
 
-## Development
+## Nasıl çalışır?
 
-```sh
-npm install        # also copies the engine into static/stockfish/
-npm run dev        # dev server
-npm test           # unit tests (pure logic: sampling, UCI parsing, classification)
-npm run build      # static production build in build/
-BASE_PATH=/OpenChessTrainer npm run preview   # preview under a subpath
+1. Çalışmak istediğin açılışı ve varsa varyantını seç.
+2. Satranç tahtasında hamlelerini yap; rakip açılış kitabına göre yanıt verir.
+3. İpuçlarını, hamle değerlendirmelerini ve Türkçe taktik açıklamalarını incele.
+4. Hamleleri geri alarak alternatifleri dene ve aynı varyantı tekrar çalış.
+
+## Özellikler
+
+- Altı açılış için isimlendirilmiş varyantlar ve dallanan açılış ağaçları.
+- Açılış kitabına göre oynayan rakip; seçilen hattın tekrar edilebilmesi.
+- Tarayıcıda çalışan Stockfish 18 ile hamle değerlendirmesi, motor önerileri ve ayarlanabilir oyun gücü.
+- Mat, taş kaybı ve çatal gibi taktik durumlar için motor verisine dayanan Türkçe geri bildirim.
+- Tahta üzerinde ipucu okları, hamle listesi ve geri alma.
+- Basit, tahta odaklı arayüz; bulmaca, günlük süre takibi ve özel API anahtarı yok.
+
+## Açılış verileri
+
+İskoç için 59, Şah Hint için 125 isimlendirilmiş çalışma hattı eklenmiştir. Bu iki açılışın hatları [Lichess açılış adları kataloğu](https://github.com/lichess-org/chess-openings) (CC0, kaynak commit: `48a8c0e733facfdc9a3723fe882e51ec28014074`) ve Türkçe başlangıç hatlarından oluşturulmuştur. Bu hatlar gerçek oyun frekansları içermediği için sahte yüzdeler gösterilmez; değerlendirme Stockfish ile yapılır.
+
+İtalyan, Londra, Sicilya ve Caro-Kann açılışları orijinal projenin hazır açılış ağaçlarına dayanır. Bazı varyant adları ve ileri seviye açıklamalar henüz İngilizcedir.
+
+Türkçe antrenör şu anda kural tabanlıdır; ayrı bir üretken dil modeli kullanılmaz.
+
+## Yerel kurulum
+
+Node.js ve npm ile:
+
+```bash
+git clone https://github.com/emreaslan0609-prog/satranc.git
+cd satranc
+npm ci
+npm run dev
 ```
 
-Stack: SvelteKit + Svelte 5 (runes) with `adapter-static`, TypeScript,
-[chessground](https://github.com/lichess-org/chessground),
-[chess.js](https://github.com/jhlywa/chess.js),
-[stockfish](https://github.com/nmrugg/stockfish.js), Vitest.
+`npm ci` motor dosyalarını da hazırlayan kurulum adımını çalıştırır.
 
-## Rebuilding the opening books
+### Test ve derleme
 
-The trees in `static/openings/` are generated and committed. To rebuild or add
-openings, edit `scripts/openings.config.ts` (seed lines define the system;
-rating bands, depth and pruning are per opening), then:
-
-```sh
-LICHESS_TOKEN=lip_xxx npm run build:openings          # all openings
-LICHESS_TOKEN=lip_xxx npm run build:openings london   # one opening
-npm run build:openings -- --seed-only                 # offline: seed lines only
+```bash
+npm run check
+npm test
+BASE_PATH=/satranc npm run build
+BASE_PATH=/satranc npm run preview
 ```
 
-The Lichess explorer requires authentication — create a personal token (no
-scopes needed) at https://lichess.org/account/oauth/token. The script queries
-serially at ~1 req/s with backoff and caches responses in `scripts/.cache/`
-(gitignored), so re-runs only pay for new positions.
+GitHub Pages dağıtımı `main` dalındaki `.github/workflows/deploy.yml` iş akışı üzerinden yapılır.
 
-**Named variations** for the sub-line picker are authored per opening as
-`namedLines` in `scripts/openings.config.ts` (a labelled SAN line, optionally
-`trap`). A full `build:openings` emits them into the tree's `variations`. To add
-or refresh them on already-built books *without* an explorer token, run:
+### Açılış kitaplarını yeniden oluşturma
 
-```sh
-npm run build:variations                 # all openings with namedLines
-npm run build:variations wayward-queen   # one opening
+Açılış ağaçları `static/openings/` altında tutulur. Yapılandırma ve varyantlar `scripts/openings.config.ts` dosyasındadır.
+
+```bash
+npm run build:openings -- --seed-only
+npm run build:variations -- scotch
 ```
 
-## Deployment
+Gerçek oyun istatistikleriyle kitap oluşturmak için [Lichess erişim belirteci](https://lichess.org/account/oauth/token) kullanılabilir:
 
-Pushes to `main` deploy to GitHub Pages via
-`.github/workflows/deploy.yml` (builds with `BASE_PATH=/<repo-name>`).
+```bash
+LICHESS_TOKEN=... npm run build:openings -- london
+```
+
+## Teknolojiler
+
+Svelte 5, SvelteKit, TypeScript, Chessground, chess.js, Stockfish 18 (WASM/NNUE, Web Worker) ve Vitest.
 
 ## License & credits
 
-The emreaslan adaptation is based on [OpenChessTrainer by Maxime Vincent](https://github.com/maximevince/OpenChessTrainer). Original author and third-party credits are retained. This software is provided without warranty to the extent permitted by applicable law. You may redistribute it under the GPL-3.0 terms; see the [license](LICENSE) and [corresponding source](https://github.com/emreaslan0609-prog/satranc).
+**Lisans ve katkılar:** emreaslan, [Maxime Vincent'ın OpenChessTrainer projesinin](https://github.com/maximevince/OpenChessTrainer) Türkçeleştirilmiş ve kişisel açılış repertuvarına uyarlanmış sürümüdür (kaynak commit: `d8785a7`). Orijinal yazarın ve üçüncü tarafların hakları ile atıfları korunur.
 
-GPL-3.0 (see `LICENSE`) — required by chessground and Stockfish.
+Proje [GPL-3.0](LICENSE) ile dağıtılır. Uygulanabilir hukukun izin verdiği ölçüde garanti verilmez. GPL-3.0 koşulları altında yeniden dağıtılabilir. [İlgili kaynak kodu](https://github.com/emreaslan0609-prog/satranc) bu depoda bulunmaktadır.
 
-- [Chessground](https://github.com/lichess-org/chessground) board (GPL-3.0)
-  and the cburnett piece set by Colin M.L. Burnett (CC BY-SA 3.0).
-- [Stockfish](https://stockfishchess.org/) engine with NNUE, WASM port by
-  [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0).
-- [chess.js](https://github.com/jhlywa/chess.js) rules engine (BSD-2-Clause).
-- Opening statistics from the
-  [Lichess Opening Explorer](https://lichess.org/analysis#explorer)
-  (data CC0).
-
-## Satranç — Türkçe kişisel sürüm
-
-Kaynak: https://github.com/maximevince/OpenChessTrainer (upstream d8785a7). GPL-3.0 lisansı ve atıflar korunmuştur. Ana ekran doğrudan satranç tahtasıdır; altı açılış sunulur. Süre takibi, bulmaca ya da ek menü yoktur. Upstream'in diğer kaynakları test ve gelecekteki bakım için korunmuştur.
-
-İskoç ve Şah Hint: Lichess CC0 açılış adları veri setinden (https://github.com/lichess-org/chess-openings, commit 48a8c0e733facfdc9a3723fe882e51ec28014074) isimlendirilmiş yasal varyantlar ve önceki Türkçe başlangıç hatları; seed-only, gerçek oyun frekansı yok. Stockfish canlı değerlendirme yapar. İtalyan, Londra, Sicilya (Najdorf), Caro-Kann upstream veri ağaçlarından. Açılış notlarının bir kısmı orijinal İngilizcedir.
-
-Yerel açıklama: Stockfish'in motor analizinden kural tabanlı Türkçe taktik açıklaması. Ayrı bir üretken LLM yoktur; gelecekte isteğe bağlı WebLLM/Transformers.js küçük model eklentisi değerlendirilebilir. Model hamle önermemeli; yalnızca doğrulanmış motor verisini anlatmalıdır.
+- [Chessground](https://github.com/lichess-org/chessground) satranç tahtası — GPL-3.0.
+- Colin M. L. Burnett (cburnett) satranç taşı görselleri — [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- [Stockfish](https://stockfishchess.org/) ve [Stockfish.js WASM uyarlaması](https://github.com/nmrugg/stockfish.js) — GPL-3.0.
+- [chess.js](https://github.com/jhlywa/chess.js) — BSD-2-Clause.
+- [Lichess Opening Explorer](https://lichess.org/analysis#explorer) açılış istatistikleri ve [açılış adları kataloğu](https://github.com/lichess-org/chess-openings) — CC0.
