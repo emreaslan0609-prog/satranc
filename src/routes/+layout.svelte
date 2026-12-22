@@ -2,40 +2,27 @@
 	import '../app.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import { base } from '$app/paths';
-	
-	import About, { REPO_URL, VERSION, GIT_SHA } from '$lib/About.svelte';
+
 
 	let { children } = $props();
-	let aboutOpen = $state(false);
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>OpenChessTrainer</title>
+	<title>emreaslan</title>
 </svelte:head>
 
 <div class="app">
 	<header>
 		<a class="logo" href="{base}/">
-			<span class="logo-mark">♞</span> OpenChessTrainer
+			<span class="logo-mark">♞</span> emreaslan
 		</a>
-		<button
-			class="iconbtn"
-			title="OpenChessTrainer hakkında"
-			aria-label="OpenChessTrainer hakkında"
-			onclick={() => (aboutOpen = true)}>ⓘ</button
-		>
+		<a class="license" href="https://github.com/emreaslan0609-prog/satranc/blob/main/README.md#license--credits" target="_blank" rel="noopener noreferrer" aria-label="Açık kaynak lisansı ve atıflar">GPL-3.0</a>
 	</header>
 	<main>
 		{@render children()}
 	</main>
-	<footer>
-		v{VERSION} ·
-		<a href="{REPO_URL}/commit/{GIT_SHA}" target="_blank" rel="noopener">{GIT_SHA}</a>
-	</footer>
 </div>
-
-<About open={aboutOpen} onclose={() => (aboutOpen = false)} />
 
 <style>
 	.app {
@@ -64,23 +51,15 @@
 		color: var(--accent);
 	}
 
-
-
-
-
-	.iconbtn {
+	.license {
 		margin-left: auto;
-		background: transparent;
-		border: none;
+		font-size: 0.72rem;
 		color: var(--text-dim);
-		font-size: 1.05rem;
-		padding: 0.2rem 0.45rem;
-		border-radius: 6px;
+		text-decoration: none;
 	}
 
-	.iconbtn:hover {
-		color: var(--text);
-		background: var(--panel-raised);
+	.license:hover {
+		text-decoration: underline;
 	}
 
 	main {
@@ -88,15 +67,4 @@
 		padding: 1.5rem;
 	}
 
-	footer {
-		padding: 0.5rem 1.5rem;
-		text-align: center;
-		font-size: 0.72rem;
-		color: var(--text-dim);
-		opacity: 0.6;
-	}
-
-	footer a {
-		color: inherit;
-	}
 </style>

@@ -89,6 +89,8 @@ Pushes to `main` deploy to GitHub Pages via
 
 ## License & credits
 
+The emreaslan adaptation is based on [OpenChessTrainer by Maxime Vincent](https://github.com/maximevince/OpenChessTrainer). Original author and third-party credits are retained. This software is provided without warranty to the extent permitted by applicable law. You may redistribute it under the GPL-3.0 terms; see the [license](LICENSE) and [corresponding source](https://github.com/emreaslan0609-prog/satranc).
+
 GPL-3.0 (see `LICENSE`) — required by chessground and Stockfish.
 
 - [Chessground](https://github.com/lichess-org/chessground) board (GPL-3.0)

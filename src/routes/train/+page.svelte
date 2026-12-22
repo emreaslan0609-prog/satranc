@@ -538,8 +538,8 @@
 		const bot = `Stockfish (Elo ${trainer.elo})`;
 		const opening = trainer.practice ? trainer.practice.label : trainer.opening?.name;
 		return {
-			Event: 'OpenChessTrainer training game',
-			Site: 'OpenChessTrainer',
+			Event: 'emreaslan antrenman oyunu',
+			Site: 'emreaslan',
 			Date: pgnDate(new Date()),
 			White: trainer.userSide === 'white' ? 'You' : bot,
 			Black: trainer.userSide === 'black' ? 'You' : bot,
